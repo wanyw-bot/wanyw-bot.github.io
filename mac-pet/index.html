@@ -261,6 +261,52 @@
       gap: 6px;
     }
 
+    /* Platform Switcher Pills */
+    .os-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .os-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .os-tab:hover { color: var(--text); }
+
+    .os-tab.active {
+      background: rgba(var(--accent-rgb), 0.20);
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.55);
+    }
+
+    .os-panel { display: none; }
+    .os-panel.active { display: block; }
+    .os-cta-group { display: none; }
+    .os-cta-group.active {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
     /* Live Mac Display Previews */
     .preview-stage {
       display: grid;
@@ -1134,7 +1180,7 @@
         <a class="hide-sm" href="#playground">在线试玩</a>
         <a class="hide-sm" href="#features">核心特性</a>
         <a class="hide-sm" href="#install">安装指南</a>
-        <a class="nav-cta" href="./downloads/Mac-Pet-macOS-arm64.dmg" download>下载 .dmg</a>
+        <a class="nav-cta" href="#install">免费下载</a>
       </nav>
     </div>
   </header>
@@ -1144,32 +1190,47 @@
     <section class="hero">
       <div class="hero-badge">
         <span class="dot"></span>
-        纯原生 Swift 构建 · Apple Silicon · 免费自用分享
+        macOS 原生 Swift · Windows 原生 Win32 · 免费自用分享
       </div>
 
       <div class="pixel-title-wrap">
         <canvas id="heroPixelTitle" width="380" height="44" aria-label="MAC PET"></canvas>
       </div>
 
-      <h1>住在 macOS 菜单栏与刘海屏里的像素伙伴</h1>
+      <h1>住在菜单栏、刘海屏与任务栏里的像素伙伴</h1>
       <p class="hero-sub">
-        致敬经典电子宠物体验的极简效率伴侣。不占程序坞、CPU 占用低于 1%：专注工作时它在顶栏或 MacBook 刘海下方悠闲踱步，休息或离开电脑时自动蜷缩打盹，还有 5 周活跃热力图陪你记录每一天。
+        致敬经典电子宠物体验的极简跨平台效率伴侣。不占程序坞、CPU 占用低于 1%：专注工作时它在 macOS 顶栏 / 刘海屏或 Windows 任务栏 / 顶部胶囊中悠闲踱步，休息或离开电脑时自动蜷缩打盹，还有 5 周活跃热力图陪你记录每一天。
       </p>
 
+      <div class="os-switcher" role="tablist" aria-label="选择操作系统">
+        <button class="os-tab active" data-os="mac" role="tab"> macOS (Apple Silicon)</button>
+        <button class="os-tab" data-os="win" role="tab">⊞ Windows 10 / 11 (x64)</button>
+      </div>
+
       <div class="cta-row">
-        <a class="btn-primary" href="./downloads/Mac-Pet-macOS-arm64.dmg" download>
-          <span>⬇ 下载 macOS 安装包 (.dmg · 583 KB)</span>
-        </a>
-        <a class="btn-secondary" href="./downloads/Mac-Pet-macOS-arm64.zip" download>
-          <span>下载 ZIP 压缩包 (311 KB)</span>
-        </a>
+        <div class="os-cta-group active" data-os-panel="mac">
+          <a class="btn-primary" href="./downloads/Mac-Pet-macOS-arm64.dmg" download>
+            <span>⬇ 下载 macOS 安装包 (.dmg · 583 KB)</span>
+          </a>
+          <a class="btn-secondary" href="./downloads/Mac-Pet-macOS-arm64.zip" download>
+            <span>下载 ZIP 压缩包 (311 KB)</span>
+          </a>
+        </div>
+        <div class="os-cta-group" data-os-panel="win">
+          <a class="btn-primary" href="./downloads/Mac-Pet-Windows-x64.zip" download>
+            <span>⬇ 下载 Windows 安装包 (.zip · 980 KB)</span>
+          </a>
+          <a class="btn-secondary" href="./downloads/MacPet.exe" download>
+            <span>直下绿色单文件 (.exe · 2.2 MB)</span>
+          </a>
+        </div>
       </div>
 
       <div class="meta-strip">
-        <span>💻 macOS 14.0+ (Apple Silicon)</span>
-        <span>⚡ 仅 885 KB 原生二进制</span>
+        <span> macOS 14+ (Apple Silicon · 885 KB)</span>
+        <span>⊞ Windows 10/11 64-bit (零运行库 · 2.2 MB)</span>
         <span>🔒 纯本地运行 · 零隐私权限</span>
-        <span>🎨 自动跟随 macOS 系统强调色</span>
+        <span>🎨 自动跟随系统强调色</span>
       </div>
 
       <!-- Live Menu Bar & Notch Stage -->
@@ -1423,9 +1484,9 @@
           <p>自动累计每日活跃使用时长，按 4 阶系统强调色呈现类似 GitHub 的 5×7 贡献热力图与连续天数 Streak，纯本地 JSON 持久化。</p>
         </div>
         <div class="bento-card">
-          <div class="bento-num">06 / NATIVE SWIFT</div>
-          <h3>极致轻量的纯原生实现</h3>
-          <p>基于 AppKit + SwiftUI 纯原生编译，不依赖 Electron；可执行文件不足 1 MB，息屏自动停帧，日常 CPU 占用低于 1%，不占程序坞。</p>
+          <div class="bento-num">06 / NATIVE DUAL-OS</div>
+          <h3>双端纯原生 · 极致轻量</h3>
+          <p>macOS 版基于 AppKit + SwiftUI（仅 885 KB），Windows 版基于纯 Go + Win32 API（零运行库依赖、单文件 2.2 MB），均告别 Electron 内存占用。</p>
         </div>
       </div>
     </section>
@@ -1434,59 +1495,129 @@
     <section class="block" id="install">
       <div class="section-head">
         <div class="section-kicker">Download &amp; Install</div>
-        <h2>两步安装，即刻拥有你的 Mac Pet</h2>
-        <p>适用于 Apple Silicon（M1 / M2 / M3 / M4）且运行 macOS 14.0 Sonoma 或更高版本的 Mac。</p>
+        <h2>选择你的系统，两步即刻安装</h2>
+        <p>支持 Apple Silicon Mac（macOS 14.0+）与 Windows 10 / 11（64 位），数据纯本地保存。</p>
+        <div style="margin-top:18px;">
+          <div class="os-switcher" role="tablist" aria-label="安装指南平台切换">
+            <button class="os-tab active" data-os="mac" role="tab"> macOS 安装指南</button>
+            <button class="os-tab" data-os="win" role="tab">⊞ Windows 安装指南</button>
+          </div>
+        </div>
       </div>
 
-      <div class="install-card">
-        <ol class="install-steps">
-          <li>
-            <span class="step-badge">1</span>
-            <div>
-              <strong>下载并拖入「应用程序」</strong>
-              <p>双击下载好的 <code>Mac-Pet-macOS-arm64.dmg</code>，将 <code>Mac Pet.app</code> 拖拽到 <code>Applications</code> 文件夹即可（或直接解压 ZIP 拖入）。</p>
-            </div>
-          </li>
-          <li>
-            <span class="step-badge">2</span>
-            <div>
-              <strong>首次打开如遇系统安全提示</strong>
-              <p>由于个人自用免费打包未购买苹果商业开发者公证，若首次启动提示“无法验证开发者”或“已损坏”，在终端运行右侧一行命令解除浏览器下载隔离标记即可正常打开。</p>
-            </div>
-          </li>
-          <li>
-            <span class="step-badge">3</span>
-            <div>
-              <strong>一键切换刘海屏与开机自启</strong>
-              <p>打开后小猫会出现在菜单栏，点击它呼出面板，右下角可随时切换 <code>Notch</code> 刘海屏模式并开启 <code>Auto</code> 开机自启。</p>
-            </div>
-          </li>
-        </ol>
+      <!-- macOS Install Panel -->
+      <div class="os-panel active" data-os-panel="mac">
+        <div class="install-card">
+          <ol class="install-steps">
+            <li>
+              <span class="step-badge">1</span>
+              <div>
+                <strong>下载并拖入「应用程序」</strong>
+                <p>双击下载好的 <code>Mac-Pet-macOS-arm64.dmg</code>，将 <code>Mac Pet.app</code> 拖拽到 <code>Applications</code> 文件夹即可（或直接解压 ZIP 拖入）。</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-badge">2</span>
+              <div>
+                <strong>首次打开如遇系统安全提示</strong>
+                <p>由于个人自用免费打包未购买苹果商业开发者公证，若首次启动提示“无法验证开发者”或“已损坏”，在终端运行右侧一行命令解除浏览器下载隔离标记即可正常打开。</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-badge">3</span>
+              <div>
+                <strong>一键切换刘海屏与开机自启</strong>
+                <p>打开后小猫会出现在菜单栏，点击它呼出面板，右下角可随时切换 <code>Notch</code> 刘海屏模式并开启 <code>Auto</code> 开机自启。</p>
+              </div>
+            </li>
+          </ol>
 
-        <div>
-          <div class="cmd-box">
-            <div class="cmd-box-head">
-              <span>Terminal · 解除首次下载隔离属性</span>
-              <button class="copy-btn" id="copyCmdBtn">复制命令</button>
+          <div>
+            <div class="cmd-box">
+              <div class="cmd-box-head">
+                <span>macOS Terminal · 解除首次下载隔离属性</span>
+                <button class="copy-btn" id="copyCmdBtn">复制命令</button>
+              </div>
+              <div class="cmd-code" id="gatekeeperCmd">xattr -cr "/Applications/Mac Pet.app" &amp;&amp; open "/Applications/Mac Pet.app"</div>
             </div>
-            <div class="cmd-code" id="gatekeeperCmd">xattr -cr "/Applications/Mac Pet.app" &amp;&amp; open "/Applications/Mac Pet.app"</div>
+
+            <div class="download-mini-box">
+              <a class="dl-link-card" href="./downloads/Mac-Pet-macOS-arm64.dmg" download>
+                <div>
+                  <strong>Mac-Pet-macOS-arm64.dmg</strong>
+                  <span>推荐 · 标准 macOS 镜像安装包 · 583 KB</span>
+                </div>
+                <span class="dl-arrow">⬇</span>
+              </a>
+              <a class="dl-link-card" href="./downloads/Mac-Pet-macOS-arm64.zip" download>
+                <div>
+                  <strong>Mac-Pet-macOS-arm64.zip</strong>
+                  <span>便携压缩包 · 解压即用 · 311 KB</span>
+                </div>
+                <span class="dl-arrow">⬇</span>
+              </a>
+            </div>
           </div>
+        </div>
+      </div>
 
-          <div class="download-mini-box">
-            <a class="dl-link-card" href="./downloads/Mac-Pet-macOS-arm64.dmg" download>
+      <!-- Windows Install Panel -->
+      <div class="os-panel" data-os-panel="win">
+        <div class="install-card">
+          <ol class="install-steps">
+            <li>
+              <span class="step-badge">1</span>
               <div>
-                <strong>Mac-Pet-macOS-arm64.dmg</strong>
-                <span>推荐 · 标准 macOS 镜像安装包 · 583 KB</span>
+                <strong>免安装绿色运行，或一键安装快捷方式</strong>
+                <p>解压 <code>Mac-Pet-Windows-x64.zip</code> 后可直接双击 <code>MacPet.exe</code> 立即运行；若想添加到开始菜单和桌面（带像素猫图标），双击 <code>Install-MacPet.bat</code> 即可自动完成安装。</p>
               </div>
-              <span class="dl-arrow">⬇</span>
-            </a>
-            <a class="dl-link-card" href="./downloads/Mac-Pet-macOS-arm64.zip" download>
+            </li>
+            <li>
+              <span class="step-badge">2</span>
               <div>
-                <strong>Mac-Pet-macOS-arm64.zip</strong>
-                <span>便携压缩包 · 解压即用 · 311 KB</span>
+                <strong>首次启动如遇 SmartScreen 提示</strong>
+                <p>个人免费打包未购买商业 EV 代码签名证书，若弹出“Windows 已保护你的电脑”，点击「<strong>更多信息</strong>」→「<strong>仍要运行</strong>」即可安全放行。</p>
               </div>
-              <span class="dl-arrow">⬇</span>
-            </a>
+            </li>
+            <li>
+              <span class="step-badge">3</span>
+              <div>
+                <strong>任务栏拖拽、顶部胶囊模式与开机自启</strong>
+                <p>点击悬浮小宠或右下角系统托盘图标即可呼出暗色面板；<code>Taskbar</code> 模式下支持横向拖拽调整位置，底部可一键切换 <code>Top Bar</code> 顶部黑底胶囊模式与 <code>Auto</code> 开机自启（随时可用 <code>Uninstall-MacPet.bat</code> 干净卸载）。</p>
+              </div>
+            </li>
+          </ol>
+
+          <div>
+            <div class="cmd-box">
+              <div class="cmd-box-head">
+                <span>Windows 特性一览 · Win10 / Win11 64-bit</span>
+                <span style="color:var(--accent);font-weight:600;">零外部依赖</span>
+              </div>
+              <div class="cmd-code" style="color:#d8d2ca;">
+                • 无需 .NET / WebView2 / Java 运行时<br />
+                • 自动读取 Windows DWM 系统强调色<br />
+                • GetLastInputInfo 免权限键鼠空闲休眠<br />
+                • 全屏游戏 / 视频自动隐藏悬浮条
+              </div>
+            </div>
+
+            <div class="download-mini-box">
+              <a class="dl-link-card" href="./downloads/Mac-Pet-Windows-x64.zip" download>
+                <div>
+                  <strong>Mac-Pet-Windows-x64.zip</strong>
+                  <span>推荐 · 含 MacPet.exe + 像素图标 + 一键安装/卸载脚本 · 980 KB</span>
+                </div>
+                <span class="dl-arrow">⬇</span>
+              </a>
+              <a class="dl-link-card" href="./downloads/MacPet.exe" download>
+                <div>
+                  <strong>MacPet.exe</strong>
+                  <span>单文件绿色直享版 · 双击即开 · 2.2 MB</span>
+                </div>
+                <span class="dl-arrow">⬇</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -1495,7 +1626,7 @@
 
   <footer>
     <div class="container">
-      <p>Mac Pet · 原生 Swift 自用复刻作品 · 发布于 <a href="/">Wanyw-Blog</a></p>
+      <p>Mac Pet · macOS (Swift) &amp; Windows (Go/Win32) 双端原生作品 · 发布于 <a href="/">Wanyw-Blog</a></p>
     </div>
   </footer>
 
@@ -1505,8 +1636,8 @@
     // =========================================================================
     const PALETTES = {
       cat: [
-        { name: "Orange",   D:"#D96524", A:"#F58238", B:"#F7CE9E", L:"#E0AE79", E:"#3E3B63", N:"#F49AB8", M:"#5E3E1E", C:"#F58238", Z:"rgba(252,224,182,0.85)" },
-        { name: "Cream",    D:"#B88952", A:"#E0B87E", B:"#FBF0D9", L:"#E8D2AC", E:"#2F2A3B", N:"#F49AB8", M:"#7D5935", C:"#E5B488", Z:"rgba(255,246,230,0.85)" },
+        { name: "Orange",   D:"#D96524", A:"#F58238", B:"#F7CE9E", L:"#FFF0D8", E:"#3E3B63", N:"#F49AB8", M:"#5E3E1E", C:"#F58238", Z:"rgba(252,224,182,0.85)" },
+        { name: "Cream",    D:"#B88952", A:"#E0B87E", B:"#FBF0D9", L:"#FFFBF0", E:"#2F2A3B", N:"#F49AB8", M:"#7D5935", C:"#E5B488", Z:"rgba(255,246,230,0.85)" },
         { name: "Charcoal", D:"#110C1D", A:"#1D192B", B:"#2D2A3E", L:"#888B99", E:"#E5AD70", N:"#F294B4", M:"#6E4D28", C:"#1E1A2E", Z:"rgba(194,198,214,0.85)" },
         { name: "Silver",   D:"#1E2126", A:"#3B4046", B:"#C2C5C9", L:"#FFFFFF", E:"#479E74", N:"#F49AB8", M:"#634521", C:"#484C52", Z:"rgba(255,255,255,0.85)" }
       ],
@@ -1550,134 +1681,294 @@
     const WALK_FRAMES = {
       cat: [
         [
-          "..AA....................",
-          ".A..A............D...D..",
-          "..A.............DAB.BAD.",
-          "...A............ABBBBBA.",
-          "...AA...........BBEBBBM.",
-          "....A..AABAABAA.BBBBBN..",
-          "....ABBBBBBBBBBBBBBBBL..",
-          ".....ABBBBBBBBBBBBBLL...",
-          "......ABBBBBBBBBBBLL....",
-          ".......BB.BB..BB..BB....",
-          "......BB...B..B....BB...",
-          "......L....L..L.....L...",
-          "........................",
-          "........................"
+          "............................",
+          "....DA......................",
+          "...AB...............D..D....",
+          "....A..............DA.DA....",
+          "....AB.............ABBBBB...",
+          ".....A............BBBBBEBB..",
+          ".....AB..........BBBBBBBLN..",
+          "......ABBAABBAABBBBBBBBLL...",
+          ".......ABBBBBBBBBBBBBBBL....",
+          "........BBBBBBBBBBBBBBLL....",
+          "........ABBBBBBBBBBBBLL.....",
+          ".......BB..AA....AA..BB.....",
+          "......BB....A...A.....BB....",
+          "......B.....A...A......B....",
+          "......LL....L...L......LL...",
+          "............................"
         ],
         [
-          "...AA...................",
-          "..A..A...........D...D..",
-          "..A.............DAB.BAD.",
-          "...A............ABBBBBA.",
-          "...AA...........BBEBBBM.",
-          "....A..AABAABAA.BBBBBN..",
-          "....ABBBBBBBBBBBBBBBBL..",
-          ".....ABBBBBBBBBBBBBLL...",
-          "......ABBBBBBBBBBBLL....",
-          ".......BB.BB..BB.BB.....",
-          ".......BB..B..B..BB.....",
-          ".......L...L..L...L.....",
-          "........................",
-          "........................"
+          "............................",
+          ".....DA.....................",
+          "....AB..............D..D....",
+          "....A..............DA.DA....",
+          ".....AB............ABBBBB...",
+          ".....A............BBBBBEBB..",
+          "......B..........BBBBBBBLN..",
+          "......ABBAABBAABBBBBBBBLL...",
+          ".......ABBBBBBBBBBBBBBBL....",
+          "........BBBBBBBBBBBBBBLL....",
+          "........ABBBBBBBBBBBBLL.....",
+          "........BB.AA....BB..AA.....",
+          ".......BB..AA....BB...AA....",
+          ".......B...A.....B....L.....",
+          ".......L...LL....LL.........",
+          "............................"
         ],
         [
-          "....AA..................",
-          "...A..A..........D...D..",
-          "...A............DAB.BAD.",
-          "...A............ABBBBBA.",
-          "....A...........BBEBBBM.",
-          "....AA.AABAABAA.BBBBBN..",
-          ".....ABBBBBBBBBBBBBBBL..",
-          ".....ABBBBBBBBBBBBBLL...",
-          "......ABBBBBBBBBBBLL....",
-          "........BBB....BBB......",
-          "........B.B....B.B......",
-          "........L.L....L.L......",
-          "........................",
-          "........................"
+          "............................",
+          "......DA....................",
+          ".....AB.............D..D....",
+          ".....A.............DA.DA....",
+          ".....AB............ABBBBB...",
+          "......A...........BBBBBEBB..",
+          "......B..........BBBBBBBLN..",
+          "......ABBAABBAABBBBBBBBLL...",
+          ".......ABBBBBBBBBBBBBBBL....",
+          "........BBBBBBBBBBBBBBLL....",
+          "........ABBBBBBBBBBBBLL.....",
+          ".........BBAA.....BBAA......",
+          ".........B.AA.....B..AA.....",
+          ".........L.A......B...L.....",
+          "...........LL.....LL........",
+          "............................"
         ],
         [
-          "...AA...................",
-          "...A.A...........D...D..",
-          "...A............DAB.BAD.",
-          "...A............ABBBBBA.",
-          "....A...........BBEBBBM.",
-          "....AA.AABAABAA.BBBBBN..",
-          ".....ABBBBBBBBBBBBBBBL..",
-          ".....ABBBBBBBBBBBBBLL...",
-          "......ABBBBBBBBBBBLL....",
-          ".......BB.BB..BB.BB.....",
-          ".......B..BB..BB..B.....",
-          ".......L...L..L...L.....",
-          "........................",
-          "........................"
+          "............................",
+          ".....DA.....................",
+          "....AB..............D..D....",
+          "....A..............DA.DA....",
+          "....AB.............ABBBBB...",
+          ".....A............BBBBBEBB..",
+          ".....AB..........BBBBBBBLN..",
+          "......ABBAABBAABBBBBBBBLL...",
+          ".......ABBBBBBBBBBBBBBBL....",
+          "........BBBBBBBBBBBBBBLL....",
+          "........ABBBBBBBBBBBBLL.....",
+          "........AA..BB...BB..AA.....",
+          ".......AA...BB..BB....AA....",
+          ".......A.....B..B......A....",
+          ".......L.....LL.LL.....LL...",
+          "............................"
+        ],
+        [
+          "............................",
+          "...DA.......................",
+          "..AB................D..D....",
+          "...A...............DA.DA....",
+          "....AB.............ABBBBB...",
+          "....A.............BBBBBEBB..",
+          ".....AB..........BBBBBBBLN..",
+          "......ABBAABBAABBBBBBBBLL...",
+          ".......ABBBBBBBBBBBBBBBL....",
+          "........BBBBBBBBBBBBBBLL....",
+          "........ABBBBBBBBBBBBLL.....",
+          ".......AA..BB....BB..AA.....",
+          "......AA....B...B.....AA....",
+          "......A.....B...B......A....",
+          "......LL....L...L......LL...",
+          "............................"
+        ],
+        [
+          "............................",
+          "..DA........................",
+          ".AB.................D..D....",
+          "..A................DA.DA....",
+          "...AB..............ABBBBB...",
+          "....A.............BBBBBEBB..",
+          ".....AB..........BBBBBBBLN..",
+          "......ABBAABBAABBBBBBBBLL...",
+          ".......ABBBBBBBBBBBBBBBL....",
+          "........BBBBBBBBBBBBBBLL....",
+          "........ABBBBBBBBBBBBLL.....",
+          "........AA.BB....AA..BB.....",
+          ".......AA..BB....AA...BB....",
+          ".......A...B.....A....L.....",
+          ".......L...LL....LL.........",
+          "............................"
+        ],
+        [
+          "............................",
+          ".DA.........................",
+          ".AB.................D..D....",
+          "..A................DA.DA....",
+          "...AB..............ABBBBB...",
+          "....A.............BBBBBEBB..",
+          ".....AB..........BBBBBBBLN..",
+          "......ABBAABBAABBBBBBBBLL...",
+          ".......ABBBBBBBBBBBBBBBL....",
+          "........BBBBBBBBBBBBBBLL....",
+          "........ABBBBBBBBBBBBLL.....",
+          ".........AABB.....AABB......",
+          ".........A.BB.....A..BB.....",
+          ".........L.B......A...L.....",
+          "...........LL.....LL........",
+          "............................"
+        ],
+        [
+          "............................",
+          "...DA.......................",
+          "..AB................D..D....",
+          "...A...............DA.DA....",
+          "....AB.............ABBBBB...",
+          "....A.............BBBBBEBB..",
+          ".....AB..........BBBBBBBLN..",
+          "......ABBAABBAABBBBBBBBLL...",
+          ".......ABBBBBBBBBBBBBBBL....",
+          "........BBBBBBBBBBBBBBLL....",
+          "........ABBBBBBBBBBBBLL.....",
+          "........BB..AA...AA..BB.....",
+          ".......BB...AA..AA....BB....",
+          ".......B.....A..A......B....",
+          ".......L.....LL.LL.....LL...",
+          "............................"
         ]
       ],
       dog: [
         [
-          "................D..D....",
-          "...AAA.........DADBAD...",
-          "..A..AA........ABBBBA...",
-          "..AA..A.......BBBEBBBL..",
-          "...AAABBBBBBBBBBBBBLLLM.",
-          "....ABBBBBBBBBCCCLLLLN..",
-          ".....BBBBBBBBBCLLLLLL...",
-          "......BBBBBBBBLLLLL.....",
-          "......BB..BB..BB..BB....",
-          ".....BB....B..B....BB...",
-          ".....LL....L..L....LL...",
-          "........................",
-          "........................",
-          "........................"
+          "............................",
+          "...................D..D.....",
+          "..................DA.DAB....",
+          ".....AAA..........ABBBBB....",
+          "....ABLLA........BBBBLEBB...",
+          "....ABLLB........BBBBLLLLM..",
+          ".....ABBBBBBBBBBBCBBLLLLLL..",
+          "......BBBBBBBBBBBBCCLLLLN...",
+          ".......BBBBBBBBBBBLCCLL.....",
+          ".......ABBBBBBBBBLLLLL......",
+          "........ABBBBBBBLLLLL.......",
+          ".......AA..BB....AA..BB.....",
+          "......AA....B...A.....BB....",
+          "......A.....B...A......B....",
+          "......LL....L...L......LL...",
+          "............................"
         ],
         [
-          "................D..D....",
-          "..AAA..........DADBAD...",
-          ".A..AA.........ABBBBA...",
-          "..AA..A.......BBBEBBBL..",
-          "...AAABBBBBBBBBBBBBLLLM.",
-          "....ABBBBBBBBBCCCLLLL...",
-          ".....BBBBBBBBBCLLLLLL...",
-          "......BBBBBBBBLLLLL.....",
-          ".......BB.BB..BB.BB.....",
-          ".......BB..B..B..BB.....",
-          ".......LL..L..L..LL.....",
-          "........................",
-          "........................",
-          "........................"
+          "...................D..D.....",
+          "..................DA.DAB....",
+          "....AAA...........ABBBBB....",
+          "...ABLLA.........BBBBLEBB...",
+          "....ABLLB........BBBBLLLLM..",
+          ".....ABBBBBBBBBBBCBBLLLLLL..",
+          "......BBBBBBBBBBBBCCLLLLN...",
+          ".......BBBBBBBBBBBLCCLL.....",
+          ".......ABBBBBBBBBLLLLL......",
+          "........ABBBBBBBLLLLL.......",
+          "........AA.BB...BB.AA.......",
+          "........AA..B...BB..AA......",
+          "........L...B...B...L.......",
+          "............LL..LL..........",
+          "............................",
+          "............................"
         ],
         [
-          "........................",
-          "................D..D....",
-          "...AAA.........DADBAD...",
-          "..A..AA........ABBBBA...",
-          "..AA..A.......BBBEBBBL..",
-          "...AAABBBBBBBBBBBBBLLLM.",
-          "....ABBBBBBBBBCCCLLLLN..",
-          ".....BBBBBBBBBCLLLLLL...",
-          "......BBBBBBBBLLLLL.....",
-          "........BBB....BBB......",
-          "........B.B....B.B......",
-          "........L.L....L.L......",
-          "........................",
-          "........................"
+          "............................",
+          "...................D..D.....",
+          "..................DA.DAB....",
+          "......AAA.........ABBBBB....",
+          ".....ABLLA.......BBBBLEBB...",
+          ".....ABLLB.......BBBBLLLLM..",
+          ".....ABBBBBBBBBBBCBBLLLLLL..",
+          "......BBBBBBBBBBBBCCLLLL....",
+          ".......BBBBBBBBBBBLCCLL.....",
+          ".......ABBBBBBBBBLLLLL......",
+          "........ABBBBBBBLLLLL.......",
+          "........BB.AA....BB.AA......",
+          "........BB..AA...B...AA.....",
+          "........B...L....B....L.....",
+          "........LL.......LL.........",
+          "............................"
         ],
         [
-          "................D..D....",
-          "....AAA........DADBAD...",
-          "...A..A........ABBBBA...",
-          "...AA.A.......BBBEBBBL..",
-          "...AAABBBBBBBBBBBBBLLLM.",
-          "....ABBBBBBBBBCCCLLLL...",
-          ".....BBBBBBBBBCLLLLLL...",
-          "......BBBBBBBBLLLLL.....",
-          ".......BB.BB..BB.BB.....",
-          ".......B..BB..BB..B.....",
-          ".......L..LL..LL..L.....",
-          "........................",
-          "........................",
-          "........................"
+          "............................",
+          "...................D..D.....",
+          "..................DA.DAB....",
+          ".....AAA..........ABBBBB....",
+          "....ABLLA........BBBBLEBB...",
+          "....ABLLB........BBBBLLLLM..",
+          ".....ABBBBBBBBBBBCBBLLLLLL..",
+          "......BBBBBBBBBBBBCCLLLLN...",
+          ".......BBBBBBBBBBBLCCLL.....",
+          ".......ABBBBBBBBBLLLLL......",
+          "........ABBBBBBBLLLLL.......",
+          "........BB..AA...BB..AA.....",
+          ".......BB....A..BB....AA....",
+          ".......B.....A..B......A....",
+          ".......LL....L..L......LL...",
+          "............................"
+        ],
+        [
+          "............................",
+          "...................D..D.....",
+          "..................DA.DAB....",
+          ".....AAA..........ABBBBB....",
+          "....ABLLA........BBBBLEBB...",
+          "....ABLLB........BBBBLLLLM..",
+          ".....ABBBBBBBBBBBCBBLLLLLL..",
+          "......BBBBBBBBBBBBCCLLLLN...",
+          ".......BBBBBBBBBBBLCCLL.....",
+          ".......ABBBBBBBBBLLLLL......",
+          "........ABBBBBBBLLLLL.......",
+          ".......BB..AA....BB..AA.....",
+          "......BB....A...B.....AA....",
+          "......B.....A...B......A....",
+          "......LL....L...L......LL...",
+          "............................"
+        ],
+        [
+          "...................D..D.....",
+          "..................DA.DAB....",
+          "......AAA.........ABBBBB....",
+          ".....ABLLA.......BBBBLEBB...",
+          ".....ABLLB.......BBBBLLLLM..",
+          ".....ABBBBBBBBBBBCBBLLLLLL..",
+          "......BBBBBBBBBBBBCCLLLL....",
+          ".......BBBBBBBBBBBLCCLL.....",
+          ".......ABBBBBBBBBLLLLL......",
+          "........ABBBBBBBLLLLL.......",
+          "........BB.AA...AA.BB.......",
+          "........BB..A...AA..BB......",
+          "........L...A...A...L.......",
+          "............LL..LL..........",
+          "............................",
+          "............................"
+        ],
+        [
+          "............................",
+          "...................D..D.....",
+          "..................DA.DAB....",
+          "....AAA...........ABBBBB....",
+          "...ABLLA.........BBBBLEBB...",
+          "....ABLLB........BBBBLLLLM..",
+          ".....ABBBBBBBBBBBCBBLLLLLL..",
+          "......BBBBBBBBBBBBCCLLLLN...",
+          ".......BBBBBBBBBBBLCCLL.....",
+          ".......ABBBBBBBBBLLLLL......",
+          "........ABBBBBBBLLLLL.......",
+          "........AA.BB....AA.BB......",
+          "........AA..BB...A...BB.....",
+          "........A...L....A....L.....",
+          "........LL.......LL.........",
+          "............................"
+        ],
+        [
+          "............................",
+          "...................D..D.....",
+          "..................DA.DAB....",
+          ".....AAA..........ABBBBB....",
+          "....ABLLA........BBBBLEBB...",
+          "....ABLLB........BBBBLLLLM..",
+          ".....ABBBBBBBBBBBCBBLLLLLL..",
+          "......BBBBBBBBBBBBCCLLLLN...",
+          ".......BBBBBBBBBBBLCCLL.....",
+          ".......ABBBBBBBBBLLLLL......",
+          "........ABBBBBBBLLLLL.......",
+          "........AA..BB...AA..BB.....",
+          ".......AA....B..AA....BB....",
+          ".......A.....B..A......B....",
+          ".......LL....L..L......LL...",
+          "............................"
         ]
       ]
     };
@@ -1685,70 +1976,150 @@
     const SLEEP_FRAMES = {
       cat: [
         [
-          "........................",
-          "........................",
-          "........................",
-          "........................",
-          "........................",
-          "................D...D...",
-          ".....AAABAAB...DAB.BAD..",
-          "....ABBBBBBBB..ABBBBBA..",
-          "...ABBBBBBBBBBBBBDDBB...",
-          "..AABBBBBBBBBBBBBBBBN...",
-          "..AAABBBBBBBBBBBBBBBB...",
-          "...LLLLLLLLLLLLLLLLL....",
-          "........................",
-          "........................"
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "...................D..D.....",
+          "........BBAAABBA..DA.DA.....",
+          "......ABBBBBBBBBB.ABBBBB....",
+          ".....ABBBBBBBBBBBBBBBBBBB...",
+          "....ABBBBBBBBBBBBBBBBDDBBB..",
+          "....AABBBBBBBBBBBBBBBBBBBN..",
+          ".....AAABBBBBBBBBBBBBBBLL...",
+          "......LLLLLLLLLLLLLLLLLL....",
+          "............................"
         ],
         [
-          ".....................ZZ.",
-          "......................Z.",
-          ".....................ZZ.",
-          "........................",
-          "........................",
-          "......AAABAA....D...D...",
-          "....ABBBBBBBB..DAB.BAD..",
-          "...ABBBBBBBBBB.ABBBBBA..",
-          "...ABBBBBBBBBBBBBDDBB...",
-          "..AABBBBBBBBBBBBBBBBN...",
-          "..AAABBBBBBBBBBBBBBBB...",
-          "...LLLLLLLLLLLLLLLLL....",
-          "........................",
-          "........................"
+          "............................",
+          "............................",
+          ".....................ZZZ....",
+          ".......................Z....",
+          "......................Z.....",
+          ".....................ZZZ....",
+          "............................",
+          ".........BBAABB....D..D.....",
+          "......ABBBBBBBBB..DA.DA.....",
+          ".....ABBBBBBBBBBB.ABBBBB....",
+          ".....ABBBBBBBBBBBBBBBBBBB...",
+          "....ABBBBBBBBBBBBBBBBDDBBB..",
+          "....AABBBBBBBBBBBBBBBBBBBN..",
+          ".....AAABBBBBBBBBBBBBBBLL...",
+          "......LLLLLLLLLLLLLLLLLL....",
+          "............................"
+        ],
+        [
+          ".......................ZZZZ.",
+          ".........................Z..",
+          "........................Z...",
+          ".......................ZZZZ.",
+          "............................",
+          "............................",
+          "............................",
+          ".........BBAABB....D..D.....",
+          "......ABBBBBBBBB..DA.DA.....",
+          ".....ABBBBBBBBBBB.ABBBBB....",
+          ".....ABBBBBBBBBBBBBBBBBBB...",
+          "....ABBBBBBBBBBBBBBBBDDBBB..",
+          "....AABBBBBBBBBBBBBBBBBBBN..",
+          ".....AAABBBBBBBBBBBBBBBLL...",
+          "......LLLLLLLLLLLLLLLLLL....",
+          "............................"
+        ],
+        [
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "...................D..D.....",
+          "........BBAAABBA..DA.DA.....",
+          "......ABBBBBBBBBB.ABBBBB....",
+          ".....ABBBBBBBBBBBBBBBBBBB...",
+          "....ABBBBBBBBBBBBBBBBDDBBB..",
+          "....AABBBBBBBBBBBBBBBBBBBN..",
+          ".....AAABBBBBBBBBBBBBBBLL...",
+          "......LLLLLLLLLLLLLLLLLL....",
+          "............................"
         ]
       ],
       dog: [
         [
-          "........................",
-          "........................",
-          "........................",
-          "........................",
-          "........................",
-          "................D..D....",
-          "....AAABBB.....DADBAD...",
-          "...ABBBBBBB...ABBBBBL...",
-          "..ABBBBBBBBBCCBBDDLLLM..",
-          "..AABBBBBBBBBCLLLLLLL...",
-          "...ABBBBBBBBBBLLLLLLL...",
-          "....LLLLLLLLLLLLLLLLL...",
-          "........................",
-          "........................"
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "...................D..D.....",
+          ".......AAABB......DA.DAB....",
+          ".....ABBBBBBBB...ABBBBB.....",
+          "....ABBBBBBBBBBCCBBBDDBB....",
+          "...AABBBBBBBBBBBCCBBLLLLM...",
+          "....ABBBBBBBBBBBBLLLLLLLL...",
+          ".....ABBBBBBBBBBLLLLLLLLL...",
+          "......LLLLLLLLLLLLLLLLLLL...",
+          "............................"
         ],
         [
-          ".....................ZZ.",
-          "......................Z.",
-          ".....................ZZ.",
-          "........................",
-          "........................",
-          ".....AAABB......D..D....",
-          "...ABBBBBBB....DADBAD...",
-          "..ABBBBBBBBB..ABBBBBL...",
-          "..ABBBBBBBBBCCBBDDLLLM..",
-          "..AABBBBBBBBBCLLLLLLL...",
-          "...ABBBBBBBBBBLLLLLLL...",
-          "....LLLLLLLLLLLLLLLLL...",
-          "........................",
-          "........................"
+          "............................",
+          "............................",
+          ".....................ZZZ....",
+          ".......................Z....",
+          "......................Z.....",
+          ".....................ZZZ....",
+          "............................",
+          "........AAAB.......D..D.....",
+          ".....ABBBBBBBB....DA.DAB....",
+          "....ABBBBBBBBBB..ABBBBB.....",
+          "....ABBBBBBBBBBCCBBBDDBB....",
+          "...AABBBBBBBBBBBCCBBLLLLM...",
+          "....ABBBBBBBBBBBBLLLLLLLL...",
+          ".....ABBBBBBBBBBLLLLLLLLL...",
+          "......LLLLLLLLLLLLLLLLLLL...",
+          "............................"
+        ],
+        [
+          ".......................ZZZZ.",
+          ".........................Z..",
+          "........................Z...",
+          ".......................ZZZZ.",
+          "............................",
+          "............................",
+          "............................",
+          "........AAAB.......D..D.....",
+          ".....ABBBBBBBB....DA.DAB....",
+          "....ABBBBBBBBBB..ABBBBB.....",
+          "....ABBBBBBBBBBCCBBBDDBB....",
+          "...AABBBBBBBBBBBCCBBLLLLM...",
+          "....ABBBBBBBBBBBBLLLLLLLL...",
+          ".....ABBBBBBBBBBLLLLLLLLL...",
+          "......LLLLLLLLLLLLLLLLLLL...",
+          "............................"
+        ],
+        [
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "............................",
+          "...................D..D.....",
+          ".......AAABB......DA.DAB....",
+          ".....ABBBBBBBB...ABBBBB.....",
+          "....ABBBBBBBBBBCCBBBDDBB....",
+          "...AABBBBBBBBBBBCCBBLLLLM...",
+          "....ABBBBBBBBBBBBLLLLLLLL...",
+          ".....ABBBBBBBBBBLLLLLLLLL...",
+          "......LLLLLLLLLLLLLLLLLLL...",
+          "............................"
         ]
       ]
     };
@@ -2081,6 +2452,24 @@
       });
     });
 
+    // OS Switcher (auto-detect Windows vs macOS, sync Hero + Install tabs)
+    function selectOS(os) {
+      document.querySelectorAll(".os-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.os === os);
+      });
+      document.querySelectorAll("[data-os-panel]").forEach(panel => {
+        panel.classList.toggle("active", panel.dataset.osPanel === os);
+      });
+    }
+    document.querySelectorAll(".os-tab").forEach(btn => {
+      btn.addEventListener("click", () => selectOS(btn.dataset.os));
+    });
+    if (/Windows/i.test(navigator.userAgent || "")) {
+      selectOS("win");
+    } else {
+      selectOS("mac");
+    }
+
     // =========================================================================
     // 30 FPS Animation Loop for Menu Bar, Notch, and State Demo Canvases
     // =========================================================================
@@ -2120,27 +2509,27 @@
       const mbCtx = mbCanvas.getContext("2d");
       mbCtx.imageSmoothingEnabled = false;
       mbCtx.clearRect(0, 0, mbCanvas.width, mbCanvas.height);
-      const mbMaxX = mbCanvas.width - 24 * 1.3;
-      drawGrid(mbCtx, activeGrid, pal, state.petX * mbMaxX, 2, 1.3, !state.facingRight);
+      const mbMaxX = mbCanvas.width - 28 * 1.15;
+      drawGrid(mbCtx, activeGrid, pal, state.petX * mbMaxX, 1, 1.15, !state.facingRight);
 
       // Draw Notch canvas
       const ntCtx = ntCanvas.getContext("2d");
       ntCtx.imageSmoothingEnabled = false;
       ntCtx.clearRect(0, 0, ntCanvas.width, ntCanvas.height);
-      const ntMaxX = ntCanvas.width - 24 * 1.35;
-      drawGrid(ntCtx, activeGrid, pal, state.petX * ntMaxX, 2, 1.35, !state.facingRight);
+      const ntMaxX = ntCanvas.width - 28 * 1.2;
+      drawGrid(ntCtx, activeGrid, pal, state.petX * ntMaxX, 1, 1.2, !state.facingRight);
 
       // Draw State Comparison mini demos (always show walk vs sleep clearly!)
       const wCtx = demoWalkCanvas.getContext("2d");
       wCtx.imageSmoothingEnabled = false;
       wCtx.clearRect(0, 0, demoWalkCanvas.width, demoWalkCanvas.height);
       const walkIdx = Math.floor(state.tickCount / 5) % WALK_FRAMES[state.species].length;
-      drawGrid(wCtx, WALK_FRAMES[state.species][walkIdx], pal, 6, 4, 2.5, false);
+      drawGrid(wCtx, WALK_FRAMES[state.species][walkIdx], pal, 5, 3, 2.2, false);
 
       const sCtx = demoSleepCanvas.getContext("2d");
       sCtx.imageSmoothingEnabled = false;
       sCtx.clearRect(0, 0, demoSleepCanvas.width, demoSleepCanvas.height);
-      drawGrid(sCtx, SLEEP_FRAMES[state.species][state.sleepFrame], pal, 6, 4, 2.5, false);
+      drawGrid(sCtx, SLEEP_FRAMES[state.species][state.sleepFrame], pal, 5, 3, 2.2, false);
 
       requestAnimationFrame(animate);
     }
