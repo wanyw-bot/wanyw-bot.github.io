@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mac Pet｜菜单栏与刘海屏像素宠物及番茄工作法计时器</title>
+  <meta name="description" content="常驻 macOS 菜单栏或 MacBook 刘海屏的轻量级原生 Swift 像素宠物：Cat/Dog 各 4 配色、30 FPS 丝滑八帧步态、内置番茄工作法计时器与 5 周活跃热力图。免费下载自用。" />
+  <style>
+    :root {
+      --bg: #121110;
+      --bg-elevated: #1b1918;
+      --card: #22201e;
+      --popover-bg: #262626;
+      --popover-recessed: #1c1c1c;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f5f3ef;
+      --text-muted: #a69f96;
+      --text-dim: #756e66;
+      --accent: #f08234;
+      --accent-rgb: 240, 130, 52;
+      --sage: #6b9b70;
+      --crimson: #ad5456;
+      --radius: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 460px at 50% -80px, rgba(var(--accent-rgb), 0.16), transparent 70%),
+        radial-gradient(600px 420px at 85% 28%, rgba(var(--accent-rgb), 0.07), transparent 65%),
+        var(--bg);
+      transition: background 0.35s ease;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(18, 17, 16, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-blog {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+
+    .back-blog:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-logo canvas {
+      image-rendering: pixelated;
+      border-radius: 7px;
+      background: #262626;
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: var(--accent);
+      color: #fff !important;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.32);
+      transition: transform 0.15s, filter 0.15s;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(var(--accent-rgb), 0.12);
+      border: 1px solid rgba(var(--accent-rgb), 0.30);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+
+    .hero-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .pixel-title-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .pixel-title-wrap canvas {
+      image-rendering: pixelated;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 4.4vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin-bottom: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #cfc7bd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      max-width: 660px;
+      margin: 0 auto 30px;
+      font-size: 16.5px;
+      color: var(--text-muted);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 24px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(var(--accent-rgb), 0.34);
+      transition: transform 0.15s, box-shadow 0.2s, filter 0.15s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 34px rgba(var(--accent-rgb), 0.44);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.09);
+      transform: translateY(-1px);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      font-size: 12.5px;
+      color: var(--text-dim);
+      margin-bottom: 42px;
+    }
+
+    .meta-strip span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Live Mac Display Previews */
+    .preview-stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      text-align: left;
+    }
+
+    .preview-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .preview-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+
+    /* Simulated macOS Menu Bar */
+    .mac-screen {
+      background: linear-gradient(135deg, #211c19 0%, #171514 55%, #1d2128 100%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 12px;
+      overflow: hidden;
+      height: 116px;
+      position: relative;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .menubar-strip {
+      height: 30px;
+      background: rgba(28, 27, 26, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .menubar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+    }
+
+    .menubar-left span.dim { color: rgba(255, 255, 255, 0.55); font-weight: 400; font-size: 11.5px; }
+
+    .menubar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .menubar-pet-slot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 6px 4px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+    }
+
+    .menubar-pet-slot canvas,
+    .notch-pet-canvas {
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .menubar-timer-text {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      display: none;
+    }
+
+    .menubar-timer-text.visible { display: inline; }
+
+    .mini-progress {
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 1px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 2px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .mini-progress.visible { display: block; }
+
+    .mini-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.3s linear;
+    }
+
+    /* Simulated MacBook Notch */
+    .notch-hardware {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 188px;
+      background: #000000;
+      border-bottom-left-radius: 13px;
+      border-bottom-right-radius: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 5px;
+      cursor: pointer;
+    }
+
+    .notch-cam-row {
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .cam-lens {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2b3c52, #0d1117 70%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .cam-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #28c840;
+      box-shadow: 0 0 6px rgba(40, 200, 64, 0.7);
+    }
+
+    .notch-ext-row {
+      width: 100%;
+      height: 26px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .notch-timer-text {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      display: none;
+    }
+
+    .notch-timer-text.visible { display: inline; }
+
+    .notch-progress {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 2px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .notch-progress.visible { display: block; }
+
+    .notch-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.3s linear;
+    }
+
+    .mac-wallpaper-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.36);
+    }
+
+    /* Section Headings */
+    section.block {
+      padding: 60px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 38px;
+    }
+
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    /* Interactive Popover Playground */
+    .playground-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 28px;
+      align-items: start;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+    }
+
+    /* 1:1 Simulated Mac Pet Popover */
+    .popover-sim {
+      width: 266px;
+      margin: 0 auto;
+      background: var(--popover-bg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 13px;
+      padding: 14px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58);
+      user-select: none;
+    }
+
+    .pop-title {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .pop-title canvas { image-rendering: pixelated; }
+
+    .pop-species-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .pop-species-btn {
+      background: #545454;
+      border: 1.5px solid transparent;
+      border-radius: 7px;
+      padding: 8px 6px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      transition: all 0.15s;
+    }
+
+    .pop-species-btn.active {
+      background: rgba(var(--accent-rgb), 0.42);
+      border-color: rgba(var(--accent-rgb), 0.85);
+    }
+
+    .pop-species-btn canvas { image-rendering: pixelated; }
+
+    .pop-label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .pop-colors-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .pop-color-btn {
+      height: 38px;
+      border-radius: 7px;
+      background: #474747;
+      border: 1.5px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pop-color-btn:hover { background: #565656; }
+
+    .pop-color-btn.active {
+      background: rgba(var(--accent-rgb), 0.45);
+      border-color: var(--accent);
+    }
+
+    .pop-color-btn canvas { image-rendering: pixelated; }
+
+    .pop-timer-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pop-select-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #575757;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      height: 27px;
+    }
+
+    .pop-select-pill select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 0 8px 0 10px;
+      width: 72px;
+      height: 100%;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .pop-select-pill select option {
+      background: #262626;
+      color: #fff;
+    }
+
+    .pop-select-arrows {
+      width: 22px;
+      height: 100%;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .pop-start-btn {
+      flex: 1;
+      height: 27px;
+      border: none;
+      border-radius: 6px;
+      background: var(--sage);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+
+    .pop-start-btn:hover { filter: brightness(1.08); }
+
+    .pop-running-card {
+      background: var(--popover-recessed);
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .pop-running-card.active { display: block; }
+
+    .pop-running-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .pop-phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .pop-phase-pill i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .pop-countdown {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .pop-bar {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .pop-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.3s linear;
+    }
+
+    .pop-running-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pop-act-btn {
+      height: 25px;
+      border: none;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .pop-act-pause { flex: 1; background: rgba(var(--accent-rgb), 0.85); }
+    .pop-act-skip { width: 34px; background: #3f3f3f; }
+    .pop-act-stop { width: 54px; background: var(--crimson); }
+
+    .pop-break-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+
+    .pop-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #c8c8c8;
+      cursor: pointer;
+    }
+
+    .pop-check-box {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      background: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .pop-check-box.off { background: #525252; color: transparent; }
+
+    .pop-streak {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .pop-heat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .pop-heat-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+
+    .pop-heat-day {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: #848484;
+    }
+
+    .pop-heat-cell {
+      aspect-ratio: 1;
+      border-radius: 3.5px;
+      background: #424242;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .pop-heat-cell:hover { transform: scale(1.08); }
+    .pop-heat-cell.today { outline: 1.5px solid #fff; outline-offset: -1px; }
+    .pop-heat-cell.future { background: #353535; cursor: default; }
+
+    .pop-heat-tip {
+      font-size: 10.5px;
+      color: #969696;
+      min-height: 16px;
+      margin-bottom: 8px;
+    }
+
+    .pop-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pop-pill {
+      height: 23px;
+      padding: 0 9px;
+      border-radius: 5px;
+      border: none;
+      background: #5f5f5f;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pop-pill.subtle { background: #434343; color: #ddd; }
+    .pop-pill.active { background: rgba(var(--accent-rgb), 0.72); color: #fff; }
+
+    /* Playground Controls Right Column */
+    .playground-info {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .playground-info h3 {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .playground-info p {
+      color: var(--text-muted);
+      font-size: 14.5px;
+    }
+
+    .accent-picker-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .accent-picker-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .accent-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .swatch-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .swatch-btn.active {
+      color: #fff;
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.16);
+    }
+
+    .swatch-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .state-demo-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .state-mini {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .state-mini canvas {
+      image-rendering: pixelated;
+      background: #141312;
+      border-radius: 8px;
+      padding: 6px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .state-mini strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+    .state-mini span { font-size: 12px; color: var(--text-muted); }
+
+    /* Bento Features */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .bento-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .bento-card:hover {
+      border-color: rgba(var(--accent-rgb), 0.38);
+      transform: translateY(-2px);
+    }
+
+    .bento-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .bento-card h3 {
+      font-size: 16.5px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .bento-card p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* Install Guide */
+    .install-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 30px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .install-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .install-steps li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .step-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(var(--accent-rgb), 0.16);
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .install-steps strong { display: block; font-size: 14.5px; margin-bottom: 3px; }
+    .install-steps p { font-size: 13px; color: var(--text-muted); }
+
+    .cmd-box {
+      background: #0e0d0c;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .cmd-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .copy-btn:hover { background: rgba(var(--accent-rgb), 0.25); border-color: var(--accent); }
+
+    .cmd-code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: #f7c58b;
+      word-break: break-all;
+      line-height: 1.6;
+    }
+
+    .download-mini-box {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dl-link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      transition: all 0.15s;
+    }
+
+    .dl-link-card:hover {
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.09);
+    }
+
+    .dl-link-card strong { font-size: 13.5px; display: block; }
+    .dl-link-card span { font-size: 12px; color: var(--text-muted); }
+    .dl-arrow { color: var(--accent); font-weight: 700; font-size: 15px; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 46px;
+      margin-top: 24px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    footer a { color: var(--text-muted); }
+    footer a:hover { color: var(--accent); }
+
+    /* Responsive */
+    @media (max-width: 880px) {
+      .preview-stage,
+      .playground-grid,
+      .bento-grid,
+      .install-card,
+      .state-demo-box {
+        grid-template-columns: 1fr;
+      }
+      .nav-links .hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="back-blog" href="/">← Wanyw-Blog</a>
+        <div class="brand-logo">
+          <canvas id="navIcon" width="28" height="28"></canvas>
+          <span>Mac Pet</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a class="hide-sm" href="#playground">在线试玩</a>
+        <a class="hide-sm" href="#features">核心特性</a>
+        <a class="hide-sm" href="#install">安装指南</a>
+        <a class="nav-cta" href="./downloads/Mac-Pet-macOS-arm64.dmg" download>下载 .dmg</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        纯原生 Swift 构建 · Apple Silicon · 免费自用分享
+      </div>
+
+      <div class="pixel-title-wrap">
+        <canvas id="heroPixelTitle" width="380" height="44" aria-label="MAC PET"></canvas>
+      </div>
+
+      <h1>住在 macOS 菜单栏与刘海屏里的像素伙伴</h1>
+      <p class="hero-sub">
+        致敬经典电子宠物体验的极简效率伴侣。不占程序坞、CPU 占用低于 1%：专注工作时它在顶栏或 MacBook 刘海下方悠闲踱步，休息或离开电脑时自动蜷缩打盹，还有 5 周活跃热力图陪你记录每一天。
+      </p>
+
+      <div class="cta-row">
+        <a class="btn-primary" href="./downloads/Mac-Pet-macOS-arm64.dmg" download>
+          <span>⬇ 下载 macOS 安装包 (.dmg · 583 KB)</span>
+        </a>
+        <a class="btn-secondary" href="./downloads/Mac-Pet-macOS-arm64.zip" download>
+          <span>下载 ZIP 压缩包 (311 KB)</span>
+        </a>
+      </div>
+
+      <div class="meta-strip">
+        <span>💻 macOS 14.0+ (Apple Silicon)</span>
+        <span>⚡ 仅 885 KB 原生二进制</span>
+        <span>🔒 纯本地运行 · 零隐私权限</span>
+        <span>🎨 自动跟随 macOS 系统强调色</span>
+      </div>
+
+      <!-- Live Menu Bar & Notch Stage -->
+      <div class="preview-stage">
+        <div class="preview-card">
+          <div class="preview-label">
+            <span>菜单栏模式 · Menu Bar Mode</span>
+            <span class="preview-tag">实时动画预览</span>
+          </div>
+          <div class="mac-screen">
+            <div class="menubar-strip">
+              <div class="menubar-left">
+                <span></span>
+                <span>Finder</span>
+                <span class="dim">File</span>
+                <span class="dim">Edit</span>
+              </div>
+              <div class="menubar-right">
+                <div class="menubar-pet-slot" id="heroMenuSlot" title="点击可切换专注预览">
+                  <canvas id="menubarPetCanvas" width="72" height="22"></canvas>
+                  <span class="menubar-timer-text" id="menubarTimerText">25:00</span>
+                  <div class="mini-progress" id="menubarProgress">
+                    <div class="mini-progress-fill" id="menubarProgressFill"></div>
+                  </div>
+                </div>
+                <span>🔋</span>
+                <span>Wi-Fi</span>
+                <span class="live-clock">16:20</span>
+              </div>
+            </div>
+            <div class="mac-wallpaper-hint">
+              <span>提示：在下方「在线试玩」切换物种、毛色或启动番茄钟，这里会同步变化</span>
+              <span id="heroStateHint">状态：活跃踱步中</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-card">
+          <div class="preview-label">
+            <span>MacBook 刘海屏模式 · Notch Mode</span>
+            <span class="preview-tag">无缝黑底延伸</span>
+          </div>
+          <div class="mac-screen">
+            <div class="menubar-strip" style="background: rgba(20,19,18,0.75);">
+              <div class="menubar-left">
+                <span></span>
+                <span>Code</span>
+              </div>
+              <div class="menubar-right">
+                <span>🔋</span>
+                <span class="live-clock">16:20</span>
+              </div>
+            </div>
+            <div class="notch-hardware" id="heroNotchSlot" title="硬件刘海下方无缝黑色圆角延伸">
+              <div class="notch-cam-row">
+                <span class="cam-lens"></span>
+                <span class="cam-dot"></span>
+              </div>
+              <div class="notch-ext-row">
+                <canvas class="notch-pet-canvas" id="notchPetCanvas" width="120" height="22"></canvas>
+                <span class="notch-timer-text" id="notchTimerText">25:00</span>
+                <div class="notch-progress" id="notchProgress">
+                  <div class="notch-progress-fill" id="notchProgressFill"></div>
+                </div>
+              </div>
+            </div>
+            <div class="mac-wallpaper-hint">
+              <span>全屏看视频/PPT 自动隐藏 · 无刘海外接屏自动回退菜单栏</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Popover Playground -->
+    <section class="block" id="playground">
+      <div class="section-head">
+        <div class="section-kicker">Interactive Preview</div>
+        <h2>1:1 在线试玩应用面板</h2>
+        <p>直接在网页里体验完整交互：切换小猫/小狗、更换 4 款毛色、启动番茄钟、模拟 macOS 系统强调色与 5 周热力图。</p>
+      </div>
+
+      <div class="playground-grid">
+        <!-- Simulated Popover -->
+        <div class="popover-sim">
+          <div class="pop-title">
+            <canvas id="popPixelTitle" width="144" height="22"></canvas>
+          </div>
+
+          <div class="pop-species-row">
+            <button class="pop-species-btn active" data-species="cat">
+              <canvas id="spCatCanvas" width="33" height="33"></canvas>
+              <span>Cat</span>
+            </button>
+            <button class="pop-species-btn" data-species="dog">
+              <canvas id="spDogCanvas" width="33" height="33"></canvas>
+              <span>Dog</span>
+            </button>
+          </div>
+
+          <div class="pop-label">Pet Color</div>
+          <div class="pop-colors-row" id="popColorsRow"></div>
+
+          <div class="pop-label">Focus Timer</div>
+          <div class="pop-timer-row" id="popIdleTimerRow">
+            <div class="pop-select-pill">
+              <select id="focusSelect" aria-label="Focus duration">
+                <option value="5">5 min</option>
+                <option value="15">15 min</option>
+                <option value="25" selected>25 min</option>
+                <option value="30">30 min</option>
+                <option value="45">45 min</option>
+                <option value="60">60 min</option>
+              </select>
+              <span class="pop-select-arrows">↕</span>
+            </div>
+            <button class="pop-start-btn" id="startBtn">Start</button>
+          </div>
+
+          <div class="pop-running-card" id="popRunningCard">
+            <div class="pop-running-top">
+              <span class="pop-phase-pill"><i></i><span id="phaseBadgeText">FOCUS</span></span>
+              <span class="pop-countdown" id="popCountdown">25:00</span>
+            </div>
+            <div class="pop-bar"><div class="pop-bar-fill" id="popBarFill"></div></div>
+            <div class="pop-running-actions">
+              <button class="pop-act-btn pop-act-pause" id="pauseBtn">Pause</button>
+              <button class="pop-act-btn pop-act-skip" id="skipBtn" title="Skip phase">⏭</button>
+              <button class="pop-act-btn pop-act-stop" id="stopBtn">Stop</button>
+            </div>
+          </div>
+
+          <div class="pop-label" style="font-size:10.5px;">Break Length</div>
+          <div class="pop-break-row">
+            <div class="pop-select-pill">
+              <select id="breakSelect" aria-label="Break duration">
+                <option value="1">1 min</option>
+                <option value="3">3 min</option>
+                <option value="5" selected>5 min</option>
+                <option value="10">10 min</option>
+                <option value="15">15 min</option>
+              </select>
+              <span class="pop-select-arrows">↕</span>
+            </div>
+            <label class="pop-check" id="breakToggle">
+              <span class="pop-check-box" id="breakCheckBox">✓</span>
+              <span>Enabled</span>
+            </label>
+          </div>
+
+          <div class="pop-streak">42 day streak</div>
+
+          <div class="pop-heat-header">
+            <span class="pop-label" style="margin:0;">Activity Tracker</span>
+            <span style="color:#888;font-size:12px;">×</span>
+          </div>
+          <div class="pop-heat-grid" id="popHeatGrid"></div>
+          <div class="pop-heat-tip" id="popHeatTip">悬停格子查看每日活跃时长</div>
+
+          <div class="pop-footer">
+            <button class="pop-pill">Quit</button>
+            <div style="display:flex;gap:5px;">
+              <button class="pop-pill active" id="simModePill">Notch</button>
+              <button class="pop-pill subtle" id="simAutoPill">⚡ Auto</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Playground Right Panel -->
+        <div class="playground-info">
+          <div>
+            <h3>每个像素与交互，都为 macOS 原生打造</h3>
+            <p style="margin-top:8px;">
+              点击左侧模拟面板中的任意按钮——无论是切换橘猫、奶黄猫、午夜黑猫、银灰猫，还是柴犬、萨摩耶、黑柴、哈士奇，顶部的菜单栏与刘海屏预览都会立即同步响应。启动番茄钟后还可以点 <strong>⏭</strong> 体验 Focus 切换至 Break 趴下打盹的效果！
+            </p>
+          </div>
+
+          <div class="accent-picker-box">
+            <div class="accent-picker-title">🎨 实时模拟 macOS 系统强调色（Accent Color）</div>
+            <div class="accent-swatches" id="accentSwatches">
+              <button class="swatch-btn active" data-hex="#f08234" data-rgb="240, 130, 52">
+                <span class="swatch-dot" style="background:#f08234"></span>Orange
+              </button>
+              <button class="swatch-btn" data-hex="#3b82f6" data-rgb="59, 130, 246">
+                <span class="swatch-dot" style="background:#3b82f6"></span>Blue
+              </button>
+              <button class="swatch-btn" data-hex="#45b868" data-rgb="69, 184, 104">
+                <span class="swatch-dot" style="background:#45b868"></span>Green
+              </button>
+              <button class="swatch-btn" data-hex="#9b6dff" data-rgb="155, 109, 255">
+                <span class="swatch-dot" style="background:#9b6dff"></span>Purple
+              </button>
+              <button class="swatch-btn" data-hex="#ec5c9b" data-rgb="236, 92, 155">
+                <span class="swatch-dot" style="background:#ec5c9b"></span>Pink
+              </button>
+            </div>
+          </div>
+
+          <div class="state-demo-box">
+            <div class="state-mini">
+              <canvas id="demoWalkCanvas" width="72" height="42"></canvas>
+              <div>
+                <strong>工作中 · 丝滑活跃</strong>
+                <span>30 FPS 像素对齐移动 + 8 帧独立四腿步态，边缘停顿眨眼</span>
+              </div>
+            </div>
+            <div class="state-mini">
+              <canvas id="demoSleepCanvas" width="72" height="42"></canvas>
+              <div>
+                <strong>休息中 · 蜷缩打盹</strong>
+                <span>番茄 Break 或 2 分钟无键鼠操作自动入睡，一动即醒</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Bento -->
+    <section class="block" id="features">
+      <div class="section-head">
+        <div class="section-kicker">Features</div>
+        <h2>极简、轻量、刚刚好的桌面陪伴</h2>
+        <p>没有多余的弹窗打扰，无需喂食或繁琐养成，只保留最治愈的陪伴与最高效的专注节奏。</p>
+      </div>
+
+      <div class="bento-grid">
+        <div class="bento-card">
+          <div class="bento-num">01 / DISPLAY</div>
+          <h3>菜单栏与刘海屏无缝双模式</h3>
+          <p>支持常驻 macOS 菜单栏或无缝融入 MacBook 硬件刘海下方。外接无刘海显示器自动回退菜单栏，看全屏视频或演示 PPT 时自动隐藏。</p>
+        </div>
+        <div class="bento-card">
+          <div class="bento-num">02 / PIXEL ART</div>
+          <h3>8 款手绘像素伙伴</h3>
+          <p>内置 Cat 与 Dog 两大物种各 4 种毛色（含橘猫、黑猫、银渐层、柴犬、哈士奇等），纯代码 Retina 最近邻渲染，边缘锐利零模糊。</p>
+        </div>
+        <div class="bento-card">
+          <div class="bento-num">03 / POMODORO</div>
+          <h3>番茄工作法与原生提醒</h3>
+          <p>快捷下拉选择专注与休息时长，支持暂停、跳过与停止；顶栏与刘海同步显示倒计时和极细进度条，阶段结束发送原生通知与柔和提示音。</p>
+        </div>
+        <div class="bento-card">
+          <div class="bento-num">04 / SMART STATE</div>
+          <h3>零隐私权限的智能休眠</h3>
+          <p>未开启番茄钟时，通过系统 HID 空闲时间监测（无需辅助功能授权），操作电脑时活力踱步，离开 2 分钟自动趴下打盹，触碰键鼠立刻醒来。</p>
+        </div>
+        <div class="bento-card">
+          <div class="bento-num">05 / STREAKS</div>
+          <h3>5 周活跃热力图与连续记录</h3>
+          <p>自动累计每日活跃使用时长，按 4 阶系统强调色呈现类似 GitHub 的 5×7 贡献热力图与连续天数 Streak，纯本地 JSON 持久化。</p>
+        </div>
+        <div class="bento-card">
+          <div class="bento-num">06 / NATIVE SWIFT</div>
+          <h3>极致轻量的纯原生实现</h3>
+          <p>基于 AppKit + SwiftUI 纯原生编译，不依赖 Electron；可执行文件不足 1 MB，息屏自动停帧，日常 CPU 占用低于 1%，不占程序坞。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install Guide -->
+    <section class="block" id="install">
+      <div class="section-head">
+        <div class="section-kicker">Download &amp; Install</div>
+        <h2>两步安装，即刻拥有你的 Mac Pet</h2>
+        <p>适用于 Apple Silicon（M1 / M2 / M3 / M4）且运行 macOS 14.0 Sonoma 或更高版本的 Mac。</p>
+      </div>
+
+      <div class="install-card">
+        <ol class="install-steps">
+          <li>
+            <span class="step-badge">1</span>
+            <div>
+              <strong>下载并拖入「应用程序」</strong>
+              <p>双击下载好的 <code>Mac-Pet-macOS-arm64.dmg</code>，将 <code>Mac Pet.app</code> 拖拽到 <code>Applications</code> 文件夹即可（或直接解压 ZIP 拖入）。</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-badge">2</span>
+            <div>
+              <strong>首次打开如遇系统安全提示</strong>
+              <p>由于个人自用免费打包未购买苹果商业开发者公证，若首次启动提示“无法验证开发者”或“已损坏”，在终端运行右侧一行命令解除浏览器下载隔离标记即可正常打开。</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-badge">3</span>
+            <div>
+              <strong>一键切换刘海屏与开机自启</strong>
+              <p>打开后小猫会出现在菜单栏，点击它呼出面板，右下角可随时切换 <code>Notch</code> 刘海屏模式并开启 <code>Auto</code> 开机自启。</p>
+            </div>
+          </li>
+        </ol>
+
+        <div>
+          <div class="cmd-box">
+            <div class="cmd-box-head">
+              <span>Terminal · 解除首次下载隔离属性</span>
+              <button class="copy-btn" id="copyCmdBtn">复制命令</button>
+            </div>
+            <div class="cmd-code" id="gatekeeperCmd">xattr -cr "/Applications/Mac Pet.app" &amp;&amp; open "/Applications/Mac Pet.app"</div>
+          </div>
+
+          <div class="download-mini-box">
+            <a class="dl-link-card" href="./downloads/Mac-Pet-macOS-arm64.dmg" download>
+              <div>
+                <strong>Mac-Pet-macOS-arm64.dmg</strong>
+                <span>推荐 · 标准 macOS 镜像安装包 · 583 KB</span>
+              </div>
+              <span class="dl-arrow">⬇</span>
+            </a>
+            <a class="dl-link-card" href="./downloads/Mac-Pet-macOS-arm64.zip" download>
+              <div>
+                <strong>Mac-Pet-macOS-arm64.zip</strong>
+                <span>便携压缩包 · 解压即用 · 311 KB</span>
+              </div>
+              <span class="dl-arrow">⬇</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Mac Pet · 原生 Swift 自用复刻作品 · 发布于 <a href="/">Wanyw-Blog</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // Exact Pixel Art Data mirrored from Mac Pet Swift Sprite Renderer
+    // =========================================================================
+    const PALETTES = {
+      cat: [
+        { name: "Orange",   D:"#D96524", A:"#F58238", B:"#F7CE9E", L:"#E0AE79", E:"#3E3B63", N:"#F49AB8", M:"#5E3E1E", C:"#F58238", Z:"rgba(252,224,182,0.85)" },
+        { name: "Cream",    D:"#B88952", A:"#E0B87E", B:"#FBF0D9", L:"#E8D2AC", E:"#2F2A3B", N:"#F49AB8", M:"#7D5935", C:"#E5B488", Z:"rgba(255,246,230,0.85)" },
+        { name: "Charcoal", D:"#110C1D", A:"#1D192B", B:"#2D2A3E", L:"#888B99", E:"#E5AD70", N:"#F294B4", M:"#6E4D28", C:"#1E1A2E", Z:"rgba(194,198,214,0.85)" },
+        { name: "Silver",   D:"#1E2126", A:"#3B4046", B:"#C2C5C9", L:"#FFFFFF", E:"#479E74", N:"#F49AB8", M:"#634521", C:"#484C52", Z:"rgba(255,255,255,0.85)" }
+      ],
+      dog: [
+        { name: "Shiba",       D:"#9E591D", A:"#DF8B3B", B:"#F2B160", L:"#FFF4E0", E:"#1E1B24", N:"#F57D9B", M:"#241F29", C:"#D94B4B", Z:"rgba(255,244,224,0.85)" },
+        { name: "Samoyed",     D:"#B39F88", A:"#DFD0BC", B:"#F8F3EA", L:"#FFFFFF", E:"#231F29", N:"#F589A6", M:"#28242E", C:"#4CA88B", Z:"rgba(255,255,255,0.85)" },
+        { name: "Black & Tan", D:"#14131B", A:"#252430", B:"#323142", L:"#E8A158", E:"#100F16", N:"#F284A0", M:"#100F16", C:"#E0604A", Z:"rgba(232,161,88,0.85)" },
+        { name: "Husky",       D:"#3D4654", A:"#637082", B:"#8895A8", L:"#F7F9FC", E:"#4AA8F5", N:"#F589A6", M:"#20242C", C:"#3E7FD9", Z:"rgba(247,249,252,0.85)" }
+      ]
+    };
+
+    const PORTRAITS = {
+      cat: [
+        "..A....A...",
+        ".ADA..ADA..",
+        ".ABBBBBDA..",
+        "BBBBBBBBBA.",
+        "BEBBBBBEBA.",
+        "BBBMBBBBBA.",
+        "CBMNMBBCAA.",
+        "BBBBBBBBAA.",
+        ".BBBBBBBBB.",
+        "..BBBLBBBB.",
+        "..BBLLLBBB."
+      ],
+      dog: [
+        ".D......D..",
+        "DAD....DAD.",
+        "DABBBBBBAD.",
+        "ABBBBBBBBA.",
+        "BBBEBBBEBB.",
+        "BLLLLLLLLB.",
+        "BLLLMMLLLB.",
+        ".BLLNNLLB..",
+        "..BLLLLB...",
+        "..CCCCCC...",
+        "..LLLLLL..."
+      ]
+    };
+
+    const WALK_FRAMES = {
+      cat: [
+        [
+          "..AA....................",
+          ".A..A............D...D..",
+          "..A.............DAB.BAD.",
+          "...A............ABBBBBA.",
+          "...AA...........BBEBBBM.",
+          "....A..AABAABAA.BBBBBN..",
+          "....ABBBBBBBBBBBBBBBBL..",
+          ".....ABBBBBBBBBBBBBLL...",
+          "......ABBBBBBBBBBBLL....",
+          ".......BB.BB..BB..BB....",
+          "......BB...B..B....BB...",
+          "......L....L..L.....L...",
+          "........................",
+          "........................"
+        ],
+        [
+          "...AA...................",
+          "..A..A...........D...D..",
+          "..A.............DAB.BAD.",
+          "...A............ABBBBBA.",
+          "...AA...........BBEBBBM.",
+          "....A..AABAABAA.BBBBBN..",
+          "....ABBBBBBBBBBBBBBBBL..",
+          ".....ABBBBBBBBBBBBBLL...",
+          "......ABBBBBBBBBBBLL....",
+          ".......BB.BB..BB.BB.....",
+          ".......BB..B..B..BB.....",
+          ".......L...L..L...L.....",
+          "........................",
+          "........................"
+        ],
+        [
+          "....AA..................",
+          "...A..A..........D...D..",
+          "...A............DAB.BAD.",
+          "...A............ABBBBBA.",
+          "....A...........BBEBBBM.",
+          "....AA.AABAABAA.BBBBBN..",
+          ".....ABBBBBBBBBBBBBBBL..",
+          ".....ABBBBBBBBBBBBBLL...",
+          "......ABBBBBBBBBBBLL....",
+          "........BBB....BBB......",
+          "........B.B....B.B......",
+          "........L.L....L.L......",
+          "........................",
+          "........................"
+        ],
+        [
+          "...AA...................",
+          "...A.A...........D...D..",
+          "...A............DAB.BAD.",
+          "...A............ABBBBBA.",
+          "....A...........BBEBBBM.",
+          "....AA.AABAABAA.BBBBBN..",
+          ".....ABBBBBBBBBBBBBBBL..",
+          ".....ABBBBBBBBBBBBBLL...",
+          "......ABBBBBBBBBBBLL....",
+          ".......BB.BB..BB.BB.....",
+          ".......B..BB..BB..B.....",
+          ".......L...L..L...L.....",
+          "........................",
+          "........................"
+        ]
+      ],
+      dog: [
+        [
+          "................D..D....",
+          "...AAA.........DADBAD...",
+          "..A..AA........ABBBBA...",
+          "..AA..A.......BBBEBBBL..",
+          "...AAABBBBBBBBBBBBBLLLM.",
+          "....ABBBBBBBBBCCCLLLLN..",
+          ".....BBBBBBBBBCLLLLLL...",
+          "......BBBBBBBBLLLLL.....",
+          "......BB..BB..BB..BB....",
+          ".....BB....B..B....BB...",
+          ".....LL....L..L....LL...",
+          "........................",
+          "........................",
+          "........................"
+        ],
+        [
+          "................D..D....",
+          "..AAA..........DADBAD...",
+          ".A..AA.........ABBBBA...",
+          "..AA..A.......BBBEBBBL..",
+          "...AAABBBBBBBBBBBBBLLLM.",
+          "....ABBBBBBBBBCCCLLLL...",
+          ".....BBBBBBBBBCLLLLLL...",
+          "......BBBBBBBBLLLLL.....",
+          ".......BB.BB..BB.BB.....",
+          ".......BB..B..B..BB.....",
+          ".......LL..L..L..LL.....",
+          "........................",
+          "........................",
+          "........................"
+        ],
+        [
+          "........................",
+          "................D..D....",
+          "...AAA.........DADBAD...",
+          "..A..AA........ABBBBA...",
+          "..AA..A.......BBBEBBBL..",
+          "...AAABBBBBBBBBBBBBLLLM.",
+          "....ABBBBBBBBBCCCLLLLN..",
+          ".....BBBBBBBBBCLLLLLL...",
+          "......BBBBBBBBLLLLL.....",
+          "........BBB....BBB......",
+          "........B.B....B.B......",
+          "........L.L....L.L......",
+          "........................",
+          "........................"
+        ],
+        [
+          "................D..D....",
+          "....AAA........DADBAD...",
+          "...A..A........ABBBBA...",
+          "...AA.A.......BBBEBBBL..",
+          "...AAABBBBBBBBBBBBBLLLM.",
+          "....ABBBBBBBBBCCCLLLL...",
+          ".....BBBBBBBBBCLLLLLL...",
+          "......BBBBBBBBLLLLL.....",
+          ".......BB.BB..BB.BB.....",
+          ".......B..BB..BB..B.....",
+          ".......L..LL..LL..L.....",
+          "........................",
+          "........................",
+          "........................"
+        ]
+      ]
+    };
+
+    const SLEEP_FRAMES = {
+      cat: [
+        [
+          "........................",
+          "........................",
+          "........................",
+          "........................",
+          "........................",
+          "................D...D...",
+          ".....AAABAAB...DAB.BAD..",
+          "....ABBBBBBBB..ABBBBBA..",
+          "...ABBBBBBBBBBBBBDDBB...",
+          "..AABBBBBBBBBBBBBBBBN...",
+          "..AAABBBBBBBBBBBBBBBB...",
+          "...LLLLLLLLLLLLLLLLL....",
+          "........................",
+          "........................"
+        ],
+        [
+          ".....................ZZ.",
+          "......................Z.",
+          ".....................ZZ.",
+          "........................",
+          "........................",
+          "......AAABAA....D...D...",
+          "....ABBBBBBBB..DAB.BAD..",
+          "...ABBBBBBBBBB.ABBBBBA..",
+          "...ABBBBBBBBBBBBBDDBB...",
+          "..AABBBBBBBBBBBBBBBBN...",
+          "..AAABBBBBBBBBBBBBBBB...",
+          "...LLLLLLLLLLLLLLLLL....",
+          "........................",
+          "........................"
+        ]
+      ],
+      dog: [
+        [
+          "........................",
+          "........................",
+          "........................",
+          "........................",
+          "........................",
+          "................D..D....",
+          "....AAABBB.....DADBAD...",
+          "...ABBBBBBB...ABBBBBL...",
+          "..ABBBBBBBBBCCBBDDLLLM..",
+          "..AABBBBBBBBBCLLLLLLL...",
+          "...ABBBBBBBBBBLLLLLLL...",
+          "....LLLLLLLLLLLLLLLLL...",
+          "........................",
+          "........................"
+        ],
+        [
+          ".....................ZZ.",
+          "......................Z.",
+          ".....................ZZ.",
+          "........................",
+          "........................",
+          ".....AAABB......D..D....",
+          "...ABBBBBBB....DADBAD...",
+          "..ABBBBBBBBB..ABBBBBL...",
+          "..ABBBBBBBBBCCBBDDLLLM..",
+          "..AABBBBBBBBBCLLLLLLL...",
+          "...ABBBBBBBBBBLLLLLLL...",
+          "....LLLLLLLLLLLLLLLLL...",
+          "........................",
+          "........................"
+        ]
+      ]
+    };
+
+    const PIXEL_FONT = {
+      "M": ["##...##","###.###","#######","##.#.##","##...##","##...##","##...##"],
+      "A": [".####.","##..##","##..##","######","##..##","##..##","##..##"],
+      "C": [".####.","##..##","##....","##....","##....","##..##",".####."],
+      "P": ["#####.","##..##","##..##","#####.","##....","##....","##...."],
+      "E": ["######","##....","##....","#####.","##....","##....","######"],
+      "T": ["######","..##..","..##..","..##..","..##..","..##..","..##.."],
+      "a": ["......","......",".####.","....##",".#####","##..##",".#####"],
+      "c": ["......","......",".#####","##....","##....","##....",".#####"],
+      "e": ["......","......",".####.","##..##","######","##....",".#####"],
+      "t": [".##..",".##..","#####",".##..",".##..",".##..","..###"],
+      " ": ["...","...","...","...","...","...","..."]
+    };
+
+    function drawPixelText(canvas, text, px, color) {
+      const ctx = canvas.getContext("2d");
+      let totalCols = 0;
+      const chars = [...text];
+      chars.forEach((ch, i) => {
+        const g = PIXEL_FONT[ch] || PIXEL_FONT[" "];
+        totalCols += g[0].length + (i < chars.length - 1 ? 1.4 : 0);
+      });
+      canvas.width = Math.ceil(totalCols * px);
+      canvas.height = 7 * px;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = color;
+      let cursorX = 0;
+      chars.forEach((ch) => {
+        const g = PIXEL_FONT[ch] || PIXEL_FONT[" "];
+        g.forEach((row, r) => {
+          for (let c = 0; c < row.length; c++) {
+            if (row[c] === "#") {
+              ctx.fillRect(Math.round(cursorX + c * px), r * px, px, px);
+            }
+          }
+        });
+        cursorX += (g[0].length + 1.4) * px;
+      });
+    }
+
+    function drawGrid(ctx, grid, palette, offsetX, offsetY, scale, flipped = false) {
+      const w = grid[0].length;
+      for (let r = 0; r < grid.length; r++) {
+        const row = grid[r];
+        for (let c = 0; c < w; c++) {
+          const ch = row[c];
+          const col = palette[ch];
+          if (!col) continue;
+          const dc = flipped ? (w - 1 - c) : c;
+          ctx.fillStyle = col;
+          ctx.fillRect(Math.round(offsetX + dc * scale), Math.round(offsetY + r * scale), scale, scale);
+        }
+      }
+    }
+
+    function renderPortrait(canvas, species, colorIdx, scale) {
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const grid = PORTRAITS[species];
+      const padX = Math.floor((canvas.width - grid[0].length * scale) / 2);
+      const padY = Math.floor((canvas.height - grid.length * scale) / 2);
+      drawGrid(ctx, grid, PALETTES[species][colorIdx], padX, padY, scale, false);
+    }
+
+    // =========================================================================
+    // Interactive Simulator State
+    // =========================================================================
+    const state = {
+      species: "cat",
+      colorIdx: 0,
+      phase: "idle", // idle | focus | break
+      isPaused: false,
+      focusMins: 25,
+      breakMins: 5,
+      breakEnabled: true,
+      totalSecs: 25 * 60,
+      remainingSecs: 25 * 60,
+      petX: 0.35,
+      facingRight: true,
+      edgePause: 0,
+      walkFrame: 0,
+      sleepFrame: 0,
+      tickCount: 0,
+      accentRgb: "240, 130, 52"
+    };
+
+    // Init titles & nav icon
+    drawPixelText(document.getElementById("heroPixelTitle"), "MAC PET", 6, "#ffffff");
+    drawPixelText(document.getElementById("popPixelTitle"), "Mac Pet", 3, "#ffffff");
+    renderPortrait(document.getElementById("navIcon"), "cat", 0, 2);
+
+    // Live clock
+    function updateClocks() {
+      const now = new Date();
+      const str = now.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+      document.querySelectorAll(".live-clock").forEach(el => el.textContent = str);
+    }
+    updateClocks();
+    setInterval(updateClocks, 15000);
+
+    // Render Popover species & color buttons
+    function refreshPopoverPets() {
+      document.querySelectorAll(".pop-species-btn").forEach(btn => {
+        const sp = btn.dataset.species;
+        btn.classList.toggle("active", sp === state.species);
+      });
+      renderPortrait(document.getElementById("spCatCanvas"), "cat", state.species === "cat" ? state.colorIdx : 0, 3);
+      renderPortrait(document.getElementById("spDogCanvas"), "dog", state.species === "dog" ? state.colorIdx : 0, 3);
+
+      const row = document.getElementById("popColorsRow");
+      row.innerHTML = "";
+      PALETTES[state.species].forEach((pal, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "pop-color-btn" + (idx === state.colorIdx ? " active" : "");
+        btn.title = pal.name;
+        const c = document.createElement("canvas");
+        c.width = 24;
+        c.height = 24;
+        renderPortrait(c, state.species, idx, 2);
+        btn.appendChild(c);
+        btn.addEventListener("click", () => {
+          state.colorIdx = idx;
+          refreshPopoverPets();
+        });
+        row.appendChild(btn);
+      });
+    }
+
+    document.querySelectorAll(".pop-species-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.species = btn.dataset.species;
+        refreshPopoverPets();
+      });
+    });
+
+    // Pomodoro Controls
+    const focusSelect = document.getElementById("focusSelect");
+    const breakSelect = document.getElementById("breakSelect");
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const skipBtn = document.getElementById("skipBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const breakToggle = document.getElementById("breakToggle");
+    const breakCheckBox = document.getElementById("breakCheckBox");
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, sec);
+      const m = String(Math.floor(s / 60)).padStart(2, "0");
+      const r = String(s % 60).padStart(2, "0");
+      return `${m}:${r}`;
+    }
+
+    function syncTimerUI() {
+      const running = state.phase !== "idle";
+      document.getElementById("popIdleTimerRow").style.display = running ? "none" : "flex";
+      document.getElementById("popRunningCard").classList.toggle("active", running);
+
+      const formatted = formatMMSS(state.remainingSecs);
+      const pct = running && state.totalSecs > 0 ? (state.remainingSecs / state.totalSecs) * 100 : 100;
+
+      document.getElementById("popCountdown").textContent = formatted;
+      document.getElementById("popBarFill").style.width = `${pct}%`;
+      document.getElementById("phaseBadgeText").textContent =
+        state.isPaused ? "PAUSED" : (state.phase === "focus" ? "FOCUS" : "BREAK");
+      pauseBtn.textContent = state.isPaused ? "Resume" : "Pause";
+
+      // Hero previews
+      const mbTimer = document.getElementById("menubarTimerText");
+      const mbProg = document.getElementById("menubarProgress");
+      const ntTimer = document.getElementById("notchTimerText");
+      const ntProg = document.getElementById("notchProgress");
+      mbTimer.textContent = formatted;
+      ntTimer.textContent = formatted;
+      mbTimer.classList.toggle("visible", running);
+      mbProg.classList.toggle("visible", running);
+      ntTimer.classList.toggle("visible", running);
+      ntProg.classList.toggle("visible", running);
+      document.getElementById("menubarProgressFill").style.width = `${pct}%`;
+      document.getElementById("notchProgressFill").style.width = `${pct}%`;
+
+      const sleeping = (state.phase === "break") || (state.phase === "focus" && state.isPaused);
+      document.getElementById("heroStateHint").textContent =
+        sleeping ? "状态：休息打盹中 zZ" : (state.phase === "focus" ? "状态：番茄专注踱步中" : "状态：活跃踱步中");
+    }
+
+    focusSelect.addEventListener("change", () => {
+      state.focusMins = Number(focusSelect.value);
+    });
+
+    breakSelect.addEventListener("change", () => {
+      state.breakMins = Number(breakSelect.value);
+    });
+
+    breakToggle.addEventListener("click", () => {
+      state.breakEnabled = !state.breakEnabled;
+      breakCheckBox.classList.toggle("off", !state.breakEnabled);
+    });
+
+    startBtn.addEventListener("click", () => {
+      state.phase = "focus";
+      state.isPaused = false;
+      state.totalSecs = state.focusMins * 60;
+      state.remainingSecs = state.totalSecs;
+      syncTimerUI();
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      state.isPaused = !state.isPaused;
+      syncTimerUI();
+    });
+
+    skipBtn.addEventListener("click", () => {
+      if (state.phase === "focus" && state.breakEnabled) {
+        state.phase = "break";
+        state.isPaused = false;
+        state.totalSecs = state.breakMins * 60;
+        state.remainingSecs = state.totalSecs;
+      } else {
+        state.phase = "idle";
+        state.isPaused = false;
+      }
+      syncTimerUI();
+    });
+
+    stopBtn.addEventListener("click", () => {
+      state.phase = "idle";
+      state.isPaused = false;
+      syncTimerUI();
+    });
+
+    setInterval(() => {
+      if (state.phase === "idle" || state.isPaused) return;
+      if (state.remainingSecs > 1) {
+        state.remainingSecs -= 1;
+      } else if (state.phase === "focus" && state.breakEnabled) {
+        state.phase = "break";
+        state.totalSecs = state.breakMins * 60;
+        state.remainingSecs = state.totalSecs;
+      } else {
+        state.phase = "idle";
+      }
+      syncTimerUI();
+    }, 1000);
+
+    // 5x7 Heatmap Generator
+    const heatData = [
+      2,3,1,4,2,1,2,
+      3,4,2,3,4,2,1,
+      1,2,3,2,3,4,2,
+      4,3,2,4,3,2,3,
+      2,3,4,2,3,-1,-1
+    ];
+    const heatMinutes = [95, 190, 45, 390, 140, 50, 110, 210, 410, 130, 260, 380, 150, 60, 40, 125, 245, 135, 290, 420, 160, 395, 275, 145, 370, 250, 120, 230, 155, 265, 385, 140, 215, 0, 0];
+
+    function buildHeatmap() {
+      const grid = document.getElementById("popHeatGrid");
+      const tip = document.getElementById("popHeatTip");
+      grid.innerHTML = "";
+      ["S","M","T","W","T","F","S"].forEach(d => {
+        const el = document.createElement("div");
+        el.className = "pop-heat-day";
+        el.textContent = d;
+        grid.appendChild(el);
+      });
+      const opacities = [0, 0.30, 0.52, 0.76, 1.0];
+      heatData.forEach((tier, idx) => {
+        const cell = document.createElement("div");
+        cell.className = "pop-heat-cell";
+        if (tier === -1) {
+          cell.classList.add("future");
+        } else {
+          if (idx === 32) cell.classList.add("today");
+          if (tier > 0) {
+            cell.style.background = `rgba(${state.accentRgb}, ${opacities[tier]})`;
+          }
+          cell.addEventListener("mouseenter", () => {
+            const mins = heatMinutes[idx];
+            const h = Math.floor(mins / 60), m = mins % 60;
+            const dayTag = idx === 32 ? "Today" : `${32 - idx} 天前`;
+            tip.textContent = `${dayTag} · 活跃 ${h > 0 ? h + "h " : ""}${m}m`;
+          });
+          cell.addEventListener("mouseleave", () => {
+            tip.textContent = "悬停格子查看每日活跃时长";
+          });
+        }
+        grid.appendChild(cell);
+      });
+    }
+
+    // Accent Theme Switcher
+    document.querySelectorAll(".swatch-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const hex = btn.dataset.hex;
+        const rgb = btn.dataset.rgb;
+        state.accentRgb = rgb;
+        document.documentElement.style.setProperty("--accent", hex);
+        document.documentElement.style.setProperty("--accent-rgb", rgb);
+        buildHeatmap();
+      });
+    });
+
+    // Footer mode demo buttons
+    const simModePill = document.getElementById("simModePill");
+    simModePill.addEventListener("click", () => {
+      const isNotch = simModePill.textContent === "Notch";
+      simModePill.textContent = isNotch ? "Bar" : "Notch";
+      simModePill.classList.toggle("active", !isNotch);
+      simModePill.classList.toggle("subtle", isNotch);
+    });
+    const simAutoPill = document.getElementById("simAutoPill");
+    simAutoPill.addEventListener("click", () => {
+      const on = simAutoPill.classList.toggle("active");
+      simAutoPill.classList.toggle("subtle", !on);
+    });
+
+    // Copy Gatekeeper Command
+    const copyCmdBtn = document.getElementById("copyCmdBtn");
+    copyCmdBtn.addEventListener("click", () => {
+      const text = document.getElementById("gatekeeperCmd").textContent;
+      navigator.clipboard?.writeText(text).then(() => {
+        copyCmdBtn.textContent = "已复制 ✓";
+        setTimeout(() => copyCmdBtn.textContent = "复制命令", 1800);
+      });
+    });
+
+    // =========================================================================
+    // 30 FPS Animation Loop for Menu Bar, Notch, and State Demo Canvases
+    // =========================================================================
+    const mbCanvas = document.getElementById("menubarPetCanvas");
+    const ntCanvas = document.getElementById("notchPetCanvas");
+    const demoWalkCanvas = document.getElementById("demoWalkCanvas");
+    const demoSleepCanvas = document.getElementById("demoSleepCanvas");
+
+    function animate() {
+      state.tickCount++;
+      const isSleeping = (state.phase === "break") || (state.phase === "focus" && state.isPaused);
+      const pal = PALETTES[state.species][state.colorIdx];
+
+      if (!isSleeping) {
+        if (state.edgePause > 0) {
+          state.edgePause--;
+          if (state.edgePause === 0) state.facingRight = !state.facingRight;
+        } else {
+          const spd = state.species === "dog" ? 0.0082 : 0.0068;
+          state.petX += state.facingRight ? spd : -spd;
+          if (state.petX >= 1) { state.petX = 1; state.edgePause = 24; }
+          if (state.petX <= 0) { state.petX = 0; state.edgePause = 24; }
+          if (state.tickCount % 4 === 0) {
+            state.walkFrame = (state.walkFrame + 1) % WALK_FRAMES[state.species].length;
+          }
+        }
+      }
+      if (state.tickCount % 22 === 0) {
+        state.sleepFrame = (state.sleepFrame + 1) % SLEEP_FRAMES[state.species].length;
+      }
+
+      const activeGrid = isSleeping
+        ? SLEEP_FRAMES[state.species][state.sleepFrame]
+        : WALK_FRAMES[state.species][state.walkFrame];
+
+      // Draw Menu Bar canvas
+      const mbCtx = mbCanvas.getContext("2d");
+      mbCtx.imageSmoothingEnabled = false;
+      mbCtx.clearRect(0, 0, mbCanvas.width, mbCanvas.height);
+      const mbMaxX = mbCanvas.width - 24 * 1.3;
+      drawGrid(mbCtx, activeGrid, pal, state.petX * mbMaxX, 2, 1.3, !state.facingRight);
+
+      // Draw Notch canvas
+      const ntCtx = ntCanvas.getContext("2d");
+      ntCtx.imageSmoothingEnabled = false;
+      ntCtx.clearRect(0, 0, ntCanvas.width, ntCanvas.height);
+      const ntMaxX = ntCanvas.width - 24 * 1.35;
+      drawGrid(ntCtx, activeGrid, pal, state.petX * ntMaxX, 2, 1.35, !state.facingRight);
+
+      // Draw State Comparison mini demos (always show walk vs sleep clearly!)
+      const wCtx = demoWalkCanvas.getContext("2d");
+      wCtx.imageSmoothingEnabled = false;
+      wCtx.clearRect(0, 0, demoWalkCanvas.width, demoWalkCanvas.height);
+      const walkIdx = Math.floor(state.tickCount / 5) % WALK_FRAMES[state.species].length;
+      drawGrid(wCtx, WALK_FRAMES[state.species][walkIdx], pal, 6, 4, 2.5, false);
+
+      const sCtx = demoSleepCanvas.getContext("2d");
+      sCtx.imageSmoothingEnabled = false;
+      sCtx.clearRect(0, 0, demoSleepCanvas.width, demoSleepCanvas.height);
+      drawGrid(sCtx, SLEEP_FRAMES[state.species][state.sleepFrame], pal, 6, 4, 2.5, false);
+
+      requestAnimationFrame(animate);
+    }
+
+    refreshPopoverPets();
+    buildHeatmap();
+    syncTimerUI();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
